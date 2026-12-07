@@ -24,6 +24,7 @@ input[type=file],input[type=search],select,button{font:inherit;border:1px solid 
 button{cursor:pointer;font-weight:600}
 button.primary{background:#17365D;color:#fff;border-color:#17365D}
 button.green{background:#00B050;color:#fff;border-color:#00B050}
+button.secondary{background:#e2e8f0;color:#1e293b;border-color:#cbd5e1}
 button:hover:not(:disabled){filter:brightness(.94)}
 button:disabled{opacity:.5;cursor:not-allowed}
 .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
@@ -93,8 +94,9 @@ tr.st-review td{background:#FFC7CE}
       </div>
     </div>
     <div class="actions">
-      <button id="buildBtn" class="primary">Build Tracker &amp; Download Workbook (.xlsx)</button>
-      <button id="reDownloadBtn" class="green" hidden>Download Updated Workbook Again</button>
+      <button id="buildBtn" type="button" class="primary">Build Tracker &amp; Download Workbook (.xlsx)</button>
+      <button id="reDownloadBtn" type="button" class="green" hidden>Download Updated Workbook Again</button>
+      <button id="clearBtn" type="button" class="secondary" hidden>Clear / New Report</button>
     </div>
     <div id="status" role="status">Select your refreshed SAP workbook to begin. Processing stays 100% on your device.</div>
   </section>
@@ -102,18 +104,18 @@ tr.st-review td{background:#FFC7CE}
   <section id="preview" hidden>
     <div class="kpis" id="kpis"></div>
     <nav class="nav" id="tabs">
-      <button data-tab="Tracker" class="active">Tracker</button>
-      <button data-tab="Merge1">Merge1</button>
-      <button data-tab="Notes Archive">Notes Archive</button>
-      <button data-tab="Merge1 Notes Archive">Merge1 Notes Archive</button>
+      <button type="button" data-tab="Tracker" class="active">Tracker</button>
+      <button type="button" data-tab="Merge1">Merge1</button>
+      <button type="button" data-tab="Notes Archive">Notes Archive</button>
+      <button type="button" data-tab="Merge1 Notes Archive">Merge1 Notes Archive</button>
     </nav>
     <div class="tools">
       <input type="search" id="searchBox" placeholder="Search all columns...">
       <select id="statusFilter" hidden></select>
       <select id="pageSize"><option value="50">50 rows</option><option value="100" selected>100 rows</option><option value="250">250 rows</option><option value="500">500 rows</option></select>
-      <button id="prevBtn">← Prev</button>
+      <button id="prevBtn" type="button">← Prev</button>
       <span id="pageInfo" class="muted"></span>
-      <button id="nextBtn">Next →</button>
+      <button id="nextBtn" type="button">Next →</button>
     </div>
     <div class="wrap" id="tableWrap"></div>
   </section>
@@ -178,7 +180,6 @@ function isBlank(v) { return v === null || v === undefined || v === '' || (typeo
 function pendingPo(v) { const t = clean(v); return t === 'Not PO Yet' || t.startsWith('PO Pending since '); }
 function pythonJsonArray(arr) { return '[' + arr.map(v => JSON.stringify(v)).join(', ') + ']'; }
 
-// Pure-JS SHA-256 (works identically on Desktop file:// and HTTPS)
 const shaCache = new Map(), SHA_K = [], SHA_H0 = [];
 for (let n = 2; SHA_K.length < 64; n++) {
   let prime = true;
@@ -288,7 +289,6 @@ function requireCols(cols, needed, sheetName) {
   if (missing.length) throw Error(`${sheetName}: missing columns: ${missing.join(', ')}`);
 }
 
-// --- ZIP Reader & Writer (Preserves untouched ZIP parts byte-for-byte) ---
 const crcTable = Array.from({ length: 256 }, (_, i) => {
   for (let j = 0; j < 8; j++) i = (i & 1) ? (0xedb88320 ^ (i >>> 1)) : (i >>> 1);
   return i >>> 0;
@@ -426,7 +426,6 @@ async function writeZip(originalEntries, replacements, deletions = new Set()) {
   return out;
 }
 
-// --- XLSX Parsing ---
 function parseXml(text) {
   const doc = new DOMParser().parseFromString(text, 'application/xml');
   if (doc.querySelector('parsererror')) throw Error('Invalid XML inside workbook.');
@@ -586,7 +585,6 @@ async function openXlsx(buffer) {
   return { zip, wbXml, relsXml, stylesPath, stylesXml, sheets, sheetOrder, date1904, readSheet };
 }
 
-// --- Core Tracker V7 Business Logic ---
 function stockLookup(stockSheet) {
   requireCols(stockSheet.columns, ['ItemCode', 'OnHand'], 'Stock in Hand');
   const map = new Map();
@@ -1121,7 +1119,6 @@ function restoreMerge1Notes(merged, oldMerge, mergeArchive) {
   return { columns: cols, rows: result, archiveCols, archiveRows };
 }
 
-// --- Surgical XLSX Patching (Preserves Power Query & All Other Sheets) ---
 function patchStylesXml(stylesXml) {
   const mPrefix = stylesXml.match(/<((?:[\w]+:)?)styleSheet\b/);
   const p = mPrefix ? mPrefix[1] : '';
@@ -1361,6 +1358,34 @@ function setStatus(msg, cls = '') {
   el.textContent = msg;
 }
 
+function resetApp(keepFiles = false) {
+  if (!keepFiles) {
+    $('mainFile').value = '';
+    $('notesFile').value = '';
+    $('clearBtn').hidden = true;
+  } else {
+    $('clearBtn').hidden = false;
+  }
+  lastOutput = null;
+  lastFileName = 'SAP_Tracker_Report.xlsx';
+  reportData = {};
+  activeTab = 'Tracker';
+  page = 0;
+  $('reDownloadBtn').hidden = true;
+  $('preview').hidden = true;
+  $('kpis').innerHTML = '';
+  $('tableWrap').innerHTML = '';
+  $('searchBox').value = '';
+  for (const b of $('tabs').querySelectorAll('button')) {
+    b.classList.toggle('active', b.dataset.tab === 'Tracker');
+  }
+  setStatus(
+    keepFiles
+      ? 'New file selected. Click "Build Tracker & Download Workbook (.xlsx)" to generate the report.'
+      : 'Select your refreshed SAP workbook to begin. Processing stays 100% on your device.'
+  );
+}
+
 function statusClass(st) {
   if (st === 'PR Raised-PO Pending') return 'st-pending';
   if (st === 'Fully Recieved') return 'st-full';
@@ -1449,12 +1474,22 @@ $('pageSize').onchange = () => { page = 0; renderTable(); };
 $('prevBtn').onclick = () => { page--; renderTable(); };
 $('nextBtn').onclick = () => { page++; renderTable(); };
 $('reDownloadBtn').onclick = () => { if (lastOutput) triggerDownload(lastOutput, lastFileName); };
+$('clearBtn').onclick = () => resetApp(false);
+$('mainFile').onchange = () => {
+  if ($('mainFile').files.length) resetApp(true);
+  else if (!$('notesFile').files.length) resetApp(false);
+};
+$('notesFile').onchange = () => {
+  if ($('notesFile').files.length) $('clearBtn').hidden = false;
+  else if (!$('mainFile').files.length && !lastOutput) $('clearBtn').hidden = true;
+};
 
 $('buildBtn').onclick = async () => {
   const mainF = $('mainFile').files[0];
   if (!mainF) { setStatus('Please select your SAP .xlsx workbook first.', 'err'); return; }
   const notesF = $('notesFile').files[0] || null;
   $('buildBtn').disabled = true;
+  $('clearBtn').disabled = true;
   $('reDownloadBtn').hidden = true;
   setStatus('Reading SAP sheets, matching previous notes, and building workbook...');
   await new Promise(r => setTimeout(r, 20));
@@ -1524,12 +1559,15 @@ $('buildBtn').onclick = async () => {
       'ok'
     );
     $('reDownloadBtn').hidden = false;
+    $('clearBtn').hidden = false;
     showPreview(reports);
   } catch (err) {
     console.error(err);
+    $('clearBtn').hidden = false;
     setStatus('Unable to update workbook: ' + err.message, 'err');
   } finally {
     $('buildBtn').disabled = false;
+    $('clearBtn').disabled = false;
   }
 };
 </script>
