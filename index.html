@@ -1,0 +1,1537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAP Purchase Tracker — PABC</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:#101827;font:14px system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1520px;margin:auto;padding:22px}
+.site-header{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;background:linear-gradient(135deg,#17365D 0%,#0f2744 100%);color:#fff;padding:16px 22px;border-radius:12px;border-bottom:4px solid #00B050;margin-bottom:18px;box-shadow:0 4px 14px rgba(16,24,39,.08)}
+.brand{display:flex;align-items:center;gap:16px;min-width:0}
+.brand-logo{background:#fff;border-radius:10px;padding:6px 10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.brand-logo svg{display:block;width:50px;height:62px}
+.brand-divider{width:1px;height:48px;background:rgba(255,255,255,.22);flex-shrink:0}
+.brand-sub{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#cbd5e1;margin:0 0 4px}
+.site-header h1{font-size:22px;font-weight:700;margin:0;color:#fff;line-height:1.2}
+.card{background:#f8fafc;border:1px solid #dce4ee;border-radius:10px;padding:18px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
+.field{display:grid;gap:6px}
+.field label{font-weight:600;color:#17365D;font-size:13px}
+.muted{color:#526074;font-size:12.5px;margin:4px 0}
+input[type=file],input[type=search],select,button{font:inherit;border:1px solid #cbd5e1;border-radius:7px;padding:9px 12px;background:#fff;color:#101827}
+button{cursor:pointer;font-weight:600}
+button.primary{background:#17365D;color:#fff;border-color:#17365D}
+button.green{background:#00B050;color:#fff;border-color:#00B050}
+button:hover:not(:disabled){filter:brightness(.94)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+#status{margin-top:12px;padding:10px 12px;border-radius:7px;background:#eef3f8;color:#17365D;font-weight:500;white-space:pre-wrap}
+#status.ok{background:#e7f7ed;color:#07532F;border:1px solid #b7e4c7}
+#status.err{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:14px 0}
+.kpi{background:#fff;border:1px solid #dce4ee;border-radius:9px;padding:12px 14px}
+.kpi small{display:block;color:#526074;font-size:12px;margin-bottom:4px}
+.kpi strong{font-size:22px;color:#17365D}
+.nav{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid #dce4ee;margin:16px 0 12px}
+.nav button{border:none;border-radius:6px 6px 0 0;border-bottom:3px solid transparent;background:transparent;padding:9px 14px;color:#475569}
+.nav button.active{border-bottom-color:#17365D;color:#17365D;background:#f1f5f9}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.tools input[type=search]{min-width:240px;flex:1}
+.wrap{overflow:auto;border:1px solid #dce4ee;border-radius:8px;max-height:540px}
+table{border-collapse:collapse;width:100%;font-size:12.5px;white-space:nowrap}
+th,td{padding:6px 9px;text-align:left;border-bottom:1px solid #e5eaf0}
+th{background:#17365D;color:#fff;position:sticky;top:0;z-index:1}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+tr.st-pending td{background:#FFF2CC}
+tr.st-full td{background:#C6EFCE}
+tr.st-await td{background:#DDEBF7}
+tr.st-part td{background:#F8CBAD}
+tr.st-review td{background:#FFC7CE}
+[hidden]{display:none!important}
+@media(max-width:700px){main{padding:12px}.brand-divider{display:none}.site-header h1{font-size:18px}.actions button{width:100%}}
+</style>
+</head>
+<body>
+<main>
+  <header class="site-header">
+    <div class="brand">
+      <div class="brand-logo" aria-label="PABC Logo">
+        <svg viewBox="0 0 120 148" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PABC">
+          <circle cx="60" cy="56" r="49" fill="#ffffff" stroke="#0F4A24" stroke-width="6.5"/>
+          <path d="M40 28 L40 33 C38 35 38 37 38 40 L40 81 C40 87 49 90.5 60 90.5 C71 90.5 80 87 80 81 L82 40 C82 37 82 35 80 33 L80 28" fill="#ffffff" stroke="#0F4A24" stroke-width="3.6" stroke-linejoin="round"/>
+          <ellipse cx="60" cy="28" rx="20" ry="7" fill="#ffffff" stroke="#0F4A24" stroke-width="3.2"/>
+          <ellipse cx="60" cy="28" rx="15.5" ry="4.6" fill="#0F4A24"/>
+          <ellipse cx="64.5" cy="28.5" rx="5.5" ry="2.2" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+          <ellipse cx="53.5" cy="27.5" rx="3" ry="1.4" fill="none" stroke="#ffffff" stroke-width="1.3"/>
+          <path d="M40 34 C45 38.5 75 38.5 80 34" fill="none" stroke="#0F4A24" stroke-width="2.2"/>
+          <line x1="44" y1="40" x2="45.2" y2="81" stroke="#0F4A24" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="48.5" y1="41" x2="49.5" y2="82.5" stroke="#0F4A24" stroke-width="1.2" stroke-linecap="round"/>
+          <text x="60" y="139" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="800" font-size="34" letter-spacing="1.5" fill="#4B4F54">PABC</text>
+        </svg>
+      </div>
+      <div class="brand-divider"></div>
+      <div>
+        <p class="brand-sub">Pakistan Aluminium Beverage Cans Limited</p>
+        <h1>SAP Purchase Tracker — Report Generator</h1>
+      </div>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="grid">
+      <div class="field">
+        <label for="mainFile">1. SAP Workbook (.xlsx) — Required</label>
+        <input type="file" id="mainFile" accept=".xlsx">
+        <p class="muted">Refresh Purchase Request, Purchase Order, GRPO &amp; Stock in Hand in Excel, save, then upload here. All other sheets &amp; Power Query connections are preserved.</p>
+      </div>
+      <div class="field">
+        <label for="notesFile">2. Recovery Workbook (.xlsx) — Optional</label>
+        <input type="file" id="notesFile" accept=".xlsx">
+        <p class="muted">Leave empty for normal daily use. Only select a previous file if recovering notes from another workbook.</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="buildBtn" class="primary">Build Tracker &amp; Download Workbook (.xlsx)</button>
+      <button id="reDownloadBtn" class="green" hidden>Download Updated Workbook Again</button>
+    </div>
+    <div id="status" role="status">Select your refreshed SAP workbook to begin. Processing stays 100% on your device.</div>
+  </section>
+
+  <section id="preview" hidden>
+    <div class="kpis" id="kpis"></div>
+    <nav class="nav" id="tabs">
+      <button data-tab="Tracker" class="active">Tracker</button>
+      <button data-tab="Merge1">Merge1</button>
+      <button data-tab="Notes Archive">Notes Archive</button>
+      <button data-tab="Merge1 Notes Archive">Merge1 Notes Archive</button>
+    </nav>
+    <div class="tools">
+      <input type="search" id="searchBox" placeholder="Search all columns...">
+      <select id="statusFilter" hidden></select>
+      <select id="pageSize"><option value="50">50 rows</option><option value="100" selected>100 rows</option><option value="250">250 rows</option><option value="500">500 rows</option></select>
+      <button id="prevBtn">← Prev</button>
+      <span id="pageInfo" class="muted"></span>
+      <button id="nextBtn">Next →</button>
+    </div>
+    <div class="wrap" id="tableWrap"></div>
+  </section>
+</main>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const xmlEsc = v => esc(v).replace(/&#39;/g, '&apos;');
+const utf8Enc = new TextEncoder(), utf8Dec = new TextDecoder();
+
+const NOTES = ['Expected Delivery Date','Remarks','Comments'];
+const IDENTITY = ['PR #','Item Code','Item Description','PO #','Currency','Price','Vendor Name'];
+const COLUMNS = ['PR #','PO #','Item Code','Item Description','Qty Requested (PR)','Qty Ordered(PO)','UOM','Price','Currency','Line Total','Recieved Qty(GRN)','Pending Qty','Vendor Name','Source Type','Status','Open Qty (SAP)','Receipt Qty Difference','Excess Received Qty'];
+const MERGE_COLUMNS = ['User Requesting Goods','User Name','Document Number','Posting Date','Row Status','ItmsGrpNam','Item No.','Item/Service Description','Quantity','unitMsr','Comments','Stock','PO Number','PO Type','Vendor Code','CardName','PO Date','UserSign','Processed By','PO Created in How Many Days','MMM-YYYY','Issuance Year','Last PO Vendor Name','Last PO Price','Last PO Date','Last PO #','Value as per Last PO','Last Po Currency','Last Pur Type'];
+const MERGE_IDENTITY = ['Document Number','Item No.','Item/Service Description','Quantity','unitMsr','PO Number'];
+const MERGE_ARCHIVE = 'Merge1 Notes Archive';
+const TRACKER_STATUS_COLORS = [
+  ['PR Raised-PO Pending','FFFFF2CC'],
+  ['Fully Recieved','FFC6EFCE'],
+  ['PO Placed-Awaiting Delivery','FFDDEBF7'],
+  ['Partially Recieved','FFF8CBAD'],
+  ['GRN Review-Received Exceeds PO','FFFFC7CE'],
+  ['GRN Review-Negative Receipt','FFFFC7CE']
+];
+const TEXT_COLS = new Set(['PR #','PO #','Item Code','Item Description','Currency','Vendor Name','Source Type','Status','Unique Key','Comments','PR comments','Remarks','IGP NO','IGP DATE','GRPO Number','UOM','Review Reason','User Requesting Goods','User Name','Row Status','ItmsGrpNam','Item No.','Item/Service Description','unitMsr','PO Type','Vendor Code','CardName','Processed By','PO Created in How Many Days','MMM-YYYY','Last PO Vendor Name','Last Po Currency','Last Pur Type']);
+const DATE_COLS = new Set(['Expected Delivery Date','Posting Date','PO Date','Last PO Date','GRPO Date']);
+const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function fmt15g(n) {
+  if (n === 0 || Object.is(n, -0)) return '0';
+  const s = n.toPrecision(15);
+  if (s.includes('e')) {
+    const [m, e] = s.split('e');
+    const exp = Number(e);
+    if (exp >= -4 && exp < 15) return Number(s).toString();
+    const cleanedM = m.replace(/\.?0+$/, '');
+    const sign = exp >= 0 ? '+' : '-';
+    const absExp = String(Math.abs(exp)).padStart(2, '0');
+    return cleanedM + 'e' + sign + absExp;
+  }
+  return s.includes('.') ? s.replace(/\.?0+$/, '') : s;
+}
+
+function clean(v) {
+  if (v === null || v === undefined) return '';
+  if (typeof v === 'number') return Number.isNaN(v) ? '' : fmt15g(v);
+  if (v instanceof Date) return Number.isNaN(+v) ? '' : v.toISOString().slice(0, 10) + ' 00:00:00';
+  return String(v);
+}
+
+function toNum(v, label) {
+  if (v === null || v === undefined || v === '') return NaN;
+  if (typeof v === 'number') return v;
+  const n = Number(String(v).trim());
+  if (Number.isNaN(n)) throw Error(`Invalid numeric value "${v}" in ${label}`);
+  return n;
+}
+
+function isBlank(v) { return v === null || v === undefined || v === '' || (typeof v === 'number' && Number.isNaN(v)); }
+function pendingPo(v) { const t = clean(v); return t === 'Not PO Yet' || t.startsWith('PO Pending since '); }
+function pythonJsonArray(arr) { return '[' + arr.map(v => JSON.stringify(v)).join(', ') + ']'; }
+
+// Pure-JS SHA-256 (works identically on Desktop file:// and HTTPS)
+const shaCache = new Map(), SHA_K = [], SHA_H0 = [];
+for (let n = 2; SHA_K.length < 64; n++) {
+  let prime = true;
+  for (let i = 2; i * i <= n; i++) if (n % i === 0) { prime = false; break; }
+  if (prime) {
+    if (SHA_H0.length < 8) SHA_H0.push(((Math.sqrt(n) % 1) * 4294967296) >>> 0);
+    SHA_K.push(((Math.cbrt(n) % 1) * 4294967296) >>> 0);
+  }
+}
+function sha256Hex(text) {
+  let cached = shaCache.get(text);
+  if (cached) return cached;
+  const bytes = utf8Enc.encode(text), bitLen = bytes.length * 8;
+  const padLen = (bytes.length + 9 + 63) & ~63;
+  const buf = new Uint8Array(padLen);
+  buf.set(bytes);
+  buf[bytes.length] = 0x80;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(padLen - 8, Math.floor(bitLen / 4294967296), false);
+  dv.setUint32(padLen - 4, bitLen >>> 0, false);
+  const H = SHA_H0.slice(), w = new Uint32Array(64);
+  for (let i = 0; i < padLen; i += 64) {
+    for (let j = 0; j < 16; j++) w[j] = dv.getUint32(i + j * 4, false);
+    for (let j = 16; j < 64; j++) {
+      const a = w[j - 15], b = w[j - 2];
+      const s0 = ((a >>> 7) | (a << 25)) ^ ((a >>> 18) | (a << 14)) ^ (a >>> 3);
+      const s1 = ((b >>> 17) | (b << 15)) ^ ((b >>> 19) | (b << 13)) ^ (b >>> 10);
+      w[j] = (w[j - 16] + s0 + w[j - 7] + s1) >>> 0;
+    }
+    let [a, b, c, d, e, f, g, h] = H;
+    for (let j = 0; j < 64; j++) {
+      const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + SHA_K[j] + w[j]) >>> 0;
+      const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0;
+      d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    H[0] = (H[0] + a) >>> 0; H[1] = (H[1] + b) >>> 0; H[2] = (H[2] + c) >>> 0; H[3] = (H[3] + d) >>> 0;
+    H[4] = (H[4] + e) >>> 0; H[5] = (H[5] + f) >>> 0; H[6] = (H[6] + g) >>> 0; H[7] = (H[7] + h) >>> 0;
+  }
+  const out = H.map(x => x.toString(16).padStart(8, '0')).join('');
+  shaCache.set(text, out);
+  return out;
+}
+
+function rowKey(row, fields = IDENTITY) {
+  const vals = fields.map(c => (c === 'PO #' && pendingPo(row[c])) ? 'Not PO Yet' : clean(row[c]));
+  return sha256Hex(pythonJsonArray(vals));
+}
+
+function toSerialDate(v, date1904 = false) {
+  if (isBlank(v)) return null;
+  if (typeof v === 'number') {
+    const serial = date1904 ? v + 1462 : v;
+    return Math.floor(serial);
+  }
+  if (v instanceof Date) {
+    if (Number.isNaN(+v)) return null;
+    const utc = Date.UTC(v.getUTCFullYear(), v.getUTCMonth(), v.getUTCDate());
+    return Math.round((utc - Date.UTC(1899, 11, 30)) / 86400000);
+  }
+  const s = String(v).trim();
+  if (!s) return null;
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) {
+    const utc = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return Math.round((utc - Date.UTC(1899, 11, 30)) / 86400000);
+  }
+  const d = new Date(s);
+  if (Number.isNaN(+d)) throw Error(`Invalid date value: "${s}"`);
+  const utc = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+  return Math.round((utc - Date.UTC(1899, 11, 30)) / 86400000);
+}
+
+function serialToParts(serial) {
+  const d = new Date(Date.UTC(1899, 11, 30) + serial * 86400000);
+  return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate() };
+}
+
+function serialToISO(serial) {
+  if (serial === null || serial === undefined || Number.isNaN(serial)) return '';
+  const { y, m, d } = serialToParts(serial);
+  return `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+
+function todaySerial() {
+  const now = new Date();
+  const utc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((utc - Date.UTC(1899, 11, 30)) / 86400000);
+}
+
+function distinctText(vals) {
+  const seen = new Set(), out = [];
+  for (const v of vals) {
+    const c = clean(v);
+    if (c && !seen.has(c)) { seen.add(c); out.push(c); }
+  }
+  return out.length ? out.join(' / ') : null;
+}
+
+function requireCols(cols, needed, sheetName) {
+  const set = new Set(cols);
+  const missing = needed.filter(c => !set.has(c)).sort();
+  if (missing.length) throw Error(`${sheetName}: missing columns: ${missing.join(', ')}`);
+}
+
+// --- ZIP Reader & Writer (Preserves untouched ZIP parts byte-for-byte) ---
+const crcTable = Array.from({ length: 256 }, (_, i) => {
+  for (let j = 0; j < 8; j++) i = (i & 1) ? (0xedb88320 ^ (i >>> 1)) : (i >>> 1);
+  return i >>> 0;
+});
+function crc32(bytes) {
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 255] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+async function readZip(buffer) {
+  const u = new Uint8Array(buffer), v = new DataView(buffer);
+  let e = u.length - 22;
+  while (e >= Math.max(0, u.length - 65557) && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0 || v.getUint32(e, true) !== 0x06054b50) throw Error('Invalid XLSX (ZIP) file.');
+  let p = v.getUint32(e + 16, true), count = v.getUint16(e + 10, true);
+  const entries = new Map();
+  for (let i = 0; i < count; i++) {
+    if (v.getUint32(p, true) !== 0x02014b50) throw Error('Invalid ZIP central directory.');
+    const method = v.getUint16(p + 10, true);
+    const crc = v.getUint32(p + 16, true);
+    const compSize = v.getUint32(p + 20, true);
+    const uncompSize = v.getUint32(p + 24, true);
+    const nLen = v.getUint16(p + 28, true);
+    const exLen = v.getUint16(p + 30, true);
+    const cLen = v.getUint16(p + 32, true);
+    const offset = v.getUint32(p + 42, true);
+    const name = utf8Dec.decode(u.subarray(p + 46, p + 46 + nLen));
+    const localNLen = v.getUint16(offset + 26, true);
+    const localExLen = v.getUint16(offset + 28, true);
+    const dataStart = offset + 30 + localNLen + localExLen;
+    const rawComp = u.subarray(dataStart, dataStart + compSize);
+    entries.set(name, { name, method, crc, compSize, uncompSize, rawComp });
+    p += 46 + nLen + exLen + cLen;
+  }
+  async function getBytes(name) {
+    const f = entries.get(name);
+    if (!f) return null;
+    if (f.method === 0) return f.rawComp;
+    if (f.method !== 8) throw Error(`Unsupported ZIP compression (${f.method}) in ${name}`);
+    const ds = new DecompressionStream('deflate-raw');
+    const ab = await new Response(new Blob([f.rawComp]).stream().pipeThrough(ds)).arrayBuffer();
+    return new Uint8Array(ab);
+  }
+  async function getText(name) {
+    const b = await getBytes(name);
+    return b ? utf8Dec.decode(b) : null;
+  }
+  return { entries, getBytes, getText };
+}
+
+async function deflateRaw(bytes) {
+  if (typeof CompressionStream === 'undefined') return { method: 0, data: bytes };
+  const cs = new CompressionStream('deflate-raw');
+  const ab = await new Response(new Blob([bytes]).stream().pipeThrough(cs)).arrayBuffer();
+  return { method: 8, data: new Uint8Array(ab) };
+}
+
+async function writeZip(originalEntries, replacements, deletions = new Set()) {
+  const parts = [], central = [];
+  let offset = 0, cdSize = 0, count = 0;
+
+  async function addEntry(name, rawEntry, newContent) {
+    const nameBytes = utf8Enc.encode(name);
+    let method, compBytes, uncompLen, crc;
+    if (newContent !== null && newContent !== undefined) {
+      const plain = typeof newContent === 'string' ? utf8Enc.encode(newContent) : newContent;
+      uncompLen = plain.length;
+      crc = crc32(plain);
+      const res = await deflateRaw(plain);
+      method = res.method;
+      compBytes = res.data;
+    } else {
+      method = rawEntry.method;
+      compBytes = rawEntry.rawComp;
+      uncompLen = rawEntry.uncompSize;
+      crc = rawEntry.crc;
+    }
+    const lh = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(8, method, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, compBytes.length, true);
+    lv.setUint32(22, uncompLen, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lh.set(nameBytes, 30);
+    parts.push(lh, compBytes);
+
+    const ch = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(10, method, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, compBytes.length, true);
+    cv.setUint32(24, uncompLen, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint32(42, offset, true);
+    ch.set(nameBytes, 46);
+    central.push(ch);
+
+    offset += lh.length + compBytes.length;
+    cdSize += ch.length;
+    count++;
+  }
+
+  for (const [name, entry] of originalEntries) {
+    if (deletions.has(name)) continue;
+    await addEntry(name, entry, replacements.has(name) ? replacements.get(name) : null);
+  }
+  for (const [name, content] of replacements) {
+    if (!originalEntries.has(name) && !deletions.has(name)) {
+      await addEntry(name, null, content);
+    }
+  }
+
+  const end = new Uint8Array(22);
+  const ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, count, true);
+  ev.setUint16(10, count, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+
+  const out = new Uint8Array(offset + cdSize + 22);
+  let pos = 0;
+  for (const b of parts) { out.set(b, pos); pos += b.length; }
+  for (const b of central) { out.set(b, pos); pos += b.length; }
+  out.set(end, pos);
+  return out;
+}
+
+// --- XLSX Parsing ---
+function parseXml(text) {
+  const doc = new DOMParser().parseFromString(text, 'application/xml');
+  if (doc.querySelector('parsererror')) throw Error('Invalid XML inside workbook.');
+  return doc;
+}
+function decodeXmlText(t) {
+  return t.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (_, x) =>
+    x[0] === '#' ? String.fromCodePoint(x[1].toLowerCase() === 'x' ? parseInt(x.slice(2), 16) : Number(x.slice(1)))
+      : ({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" })[x.toLowerCase()]
+  ).replace(/_x([0-9A-Fa-f]{4})_/g, (_, h) => String.fromCharCode(parseInt(h, 16)));
+}
+function colToIdx(col) {
+  let n = 0;
+  for (let i = 0; i < col.length; i++) n = n * 26 + (col.charCodeAt(i) - 64);
+  return n - 1;
+}
+function idxToCol(idx) {
+  let s = '', n = idx + 1;
+  while (n > 0) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); }
+  return s;
+}
+function resolveTarget(target) {
+  return target.startsWith('/') ? target.slice(1) : 'xl/' + target.replace(/^\.\//, '');
+}
+
+async function openXlsx(buffer) {
+  const zip = await readZip(buffer);
+  const wbXml = await zip.getText('xl/workbook.xml');
+  const relsXml = await zip.getText('xl/_rels/workbook.xml.rels');
+  if (!wbXml || !relsXml) throw Error('Missing xl/workbook.xml or relationships.');
+  const wbDoc = parseXml(wbXml), relsDoc = parseXml(relsXml);
+  const relMap = new Map();
+  for (const r of relsDoc.getElementsByTagName('Relationship')) {
+    relMap.set(r.getAttribute('Id'), { target: r.getAttribute('Target'), type: r.getAttribute('Type') || '' });
+  }
+  const sheets = new Map();
+  const sheetOrder = [];
+  for (const s of wbDoc.getElementsByTagName('sheet')) {
+    const name = s.getAttribute('name');
+    const rId = s.getAttribute('r:id');
+    const rel = relMap.get(rId);
+    if (rel) {
+      const path = resolveTarget(rel.target);
+      sheets.set(name, { name, rId, sheetId: Number(s.getAttribute('sheetId')), state: s.getAttribute('state') || 'visible', path });
+      sheetOrder.push(name);
+    }
+  }
+  const wbPr = wbDoc.getElementsByTagName('workbookPr')[0];
+  const date1904 = ['1', 'true'].includes(wbPr?.getAttribute('date1904'));
+
+  let sharedStrings = [];
+  const ssXml = await zip.getText('xl/sharedStrings.xml');
+  if (ssXml) {
+    const ssDoc = parseXml(ssXml);
+    sharedStrings = Array.from(ssDoc.getElementsByTagName('si'), si =>
+      Array.from(si.getElementsByTagName('t'), t => t.textContent).join('')
+    );
+  }
+
+  const dateStyleIds = new Set();
+  const stylesRel = Array.from(relMap.values()).find(r => r.type.endsWith('/styles'));
+  const stylesPath = stylesRel ? resolveTarget(stylesRel.target) : 'xl/styles.xml';
+  const stylesXml = await zip.getText(stylesPath);
+  if (stylesXml) {
+    const stDoc = parseXml(stylesXml);
+    const customDateFmts = new Set();
+    for (const nf of stDoc.getElementsByTagName('numFmt')) {
+      const id = Number(nf.getAttribute('numFmtId'));
+      const code = (nf.getAttribute('formatCode') || '').replace(/"[^"]*"/g, '').replace(/\[[^\]]*\]/g, '').toLowerCase();
+      if (/[ymd]/.test(code)) customDateFmts.add(id);
+    }
+    const cellXfs = stDoc.getElementsByTagName('cellXfs')[0];
+    if (cellXfs) {
+      let idx = 0;
+      for (const xf of cellXfs.children) {
+        if (xf.localName !== 'xf') continue;
+        const fid = Number(xf.getAttribute('numFmtId') || 0);
+        if ((fid >= 14 && fid <= 22) || (fid >= 45 && fid <= 47) || customDateFmts.has(fid)) {
+          dateStyleIds.add(idx);
+        }
+        idx++;
+      }
+    }
+  }
+
+  async function readSheet(name) {
+    const info = sheets.get(name);
+    if (!info) return null;
+    const xml = await zip.getText(info.path);
+    if (!xml) return null;
+    const rawRows = [];
+    for (const rm of xml.matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)) {
+      const cells = [];
+      let hasVal = false;
+      for (const cm of rm[1].matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+        const attrs = cm[1], body = cm[2] || '';
+        const colMatch = attrs.match(/\br="([A-Z]+)\d+"/);
+        if (!colMatch) continue;
+        const colIdx = colToIdx(colMatch[1]);
+        const t = attrs.match(/\bt="([^"]+)"/)?.[1] || '';
+        const sIdx = attrs.match(/\bs="(\d+)"/)?.[1];
+        let val = null;
+        if (t === 'inlineStr') {
+          val = Array.from(body.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g), m => decodeXmlText(m[1])).join('');
+        } else {
+          const vm = body.match(/<v(?:\s[^>]*)?>([\s\S]*?)<\/v>/);
+          if (vm) {
+            const raw = vm[1];
+            if (t === 's') val = sharedStrings[Number(raw)] ?? '';
+            else if (t === 'str') val = decodeXmlText(raw);
+            else if (t === 'b') val = raw === '1';
+            else if (t === 'e') val = null;
+            else {
+              const num = Number(raw);
+              if (sIdx !== undefined && dateStyleIds.has(Number(sIdx)) && Number.isFinite(num)) {
+                const serial = date1904 ? num + 1462 : num;
+                val = { __excelDate: true, serial };
+              } else {
+                val = num;
+              }
+            }
+          }
+        }
+        if (val !== null && val !== undefined && val !== '') hasVal = true;
+        cells[colIdx] = val;
+      }
+      if (hasVal) rawRows.push(cells);
+      else rawRows.push([]);
+    }
+
+    let startIdx = 0;
+    if (name === 'Tracker' || name === 'Merge1') {
+      while (startIdx < rawRows.length && rawRows[startIdx].every(v => v === undefined || v === null || v === '')) startIdx++;
+    }
+    if (startIdx >= rawRows.length) return { columns: [], rows: [] };
+    const headerRow = rawRows[startIdx];
+    let width = headerRow.length;
+    while (width > 0 && (headerRow[width - 1] === undefined || headerRow[width - 1] === null || headerRow[width - 1] === '')) width--;
+    const columns = [];
+    for (let i = 0; i < width; i++) columns.push(headerRow[i] == null ? '' : String(headerRow[i]));
+    const rows = [];
+    for (let r = startIdx + 1; r < rawRows.length; r++) {
+      const cells = rawRows[r];
+      let nonEmpty = false;
+      const obj = {};
+      for (let c = 0; c < width; c++) {
+        let v = cells[c] === undefined ? null : cells[c];
+        if (v && v.__excelDate) v = new Date(Date.UTC(1899, 11, 30) + Math.floor(v.serial) * 86400000);
+        if (v !== null && v !== '') nonEmpty = true;
+        obj[columns[c]] = v;
+      }
+      if (nonEmpty) rows.push(obj);
+    }
+    return { columns, rows };
+  }
+
+  return { zip, wbXml, relsXml, stylesPath, stylesXml, sheets, sheetOrder, date1904, readSheet };
+}
+
+// --- Core Tracker V7 Business Logic ---
+function stockLookup(stockSheet) {
+  requireCols(stockSheet.columns, ['ItemCode', 'OnHand'], 'Stock in Hand');
+  const map = new Map();
+  for (const r of stockSheet.rows) {
+    const code = clean(r['ItemCode']);
+    const qty = toNum(r['OnHand'], 'Stock in Hand.OnHand');
+    if (!code) continue;
+    if (!Number.isNaN(qty)) map.set(code, (map.get(code) ?? 0) + qty);
+  }
+  return map;
+}
+
+function validateGrpoGrain(grSheet) {
+  const cols = grSheet.columns, rows = grSheet.rows;
+  const hasDoc = cols.includes('GRPO DocEntry'), hasLine = cols.includes('GRPO LineNum');
+  if (hasDoc || hasLine) {
+    requireCols(cols, ['GRPO DocEntry', 'GRPO LineNum'], 'GRPO');
+    const seen = new Map();
+    const out = [];
+    const compare = ['Purchase Request #','PO Number','Item Code','Vendor Name','GRPO Qty','GRQty'];
+    let checkedCompare = false;
+    for (const r of rows) {
+      const k1 = clean(r['GRPO DocEntry']), k2 = clean(r['GRPO LineNum']);
+      if (!k1 || !k2) throw Error('GRPO receipt document and line IDs cannot be blank.');
+      const k = k1 + '\x00' + k2;
+      if (seen.has(k)) {
+        if (!checkedCompare) { requireCols(cols, compare, 'GRPO'); checkedCompare = true; }
+        const prev = seen.get(k);
+        for (const c of compare) {
+          if (clean(prev[c]) !== clean(r[c])) {
+            throw Error('One GRPO receipt line has conflicting quantities, returns or links. Use GRPO_Corrected_PowerQuery.txt to aggregate returns and refresh the source.');
+          }
+        }
+      } else {
+        seen.set(k, r);
+        out.push(r);
+      }
+    }
+    return { columns: cols, rows: out };
+  } else if (cols.includes('AP Invoice #') && cols.includes('DocEntry')) {
+    const receiptFields = cols.filter(c => c !== 'AP Invoice #' && c !== 'DocEntry');
+    const seen = new Set();
+    for (const r of rows) {
+      const sig = receiptFields.map(c => clean(r[c])).join('\x00');
+      if (seen.has(sig)) {
+        throw Error('GRPO contains repeated receipt records from the AP invoice join. Replace the GRPO query with GRPO_Corrected_PowerQuery.txt in Excel, refresh, save and close, then retry.');
+      }
+      seen.add(sig);
+    }
+  }
+  return grSheet;
+}
+
+function buildTracker(prSheet, poSheet, grSheet) {
+  const grClean = validateGrpoGrain(grSheet);
+  requireCols(prSheet.columns, ['Document Number','Item No.','Item/Service Description','Quantity','unitMsr'], 'Purchase Request');
+  requireCols(poSheet.columns, ['PR #','DocNum','ItemCode','Dscription','Currency','Price','Qty Ordered','LineTotal'], 'Purchase Order');
+  requireCols(grClean.columns, ['Purchase Request #','PO Number','Vendor Name','Item Code','Item Description','GRPO Qty','GRQty'], 'GRPO');
+
+  const prMap = new Map();
+  for (const r of prSheet.rows) {
+    const doc = clean(r['Document Number']), item = clean(r['Item No.']);
+    const qty = toNum(r['Quantity'], 'PR.Quantity');
+    const k = doc + '\x00' + item;
+    let g = prMap.get(k);
+    if (!g) { g = { doc, item, descs: [], qty: 0, uom: r['unitMsr'] }; prMap.set(k, g); }
+    g.descs.push(r['Item/Service Description']);
+    g.qty += Number.isNaN(qty) ? 0 : qty;
+  }
+
+  const hasOpenQty = poSheet.columns.includes('OpenQty');
+  const poGroups = new Map();
+  for (const r of poSheet.rows) {
+    const pr = clean(r['PR #']), doc = clean(r['DocNum']), item = clean(r['ItemCode']);
+    const qtyOrd = toNum(r['Qty Ordered'], 'PO.Qty Ordered');
+    const lineTot = toNum(r['LineTotal'], 'PO.LineTotal');
+    const price = toNum(r['Price'], 'PO.Price');
+    const openQ = hasOpenQty ? toNum(r['OpenQty'], 'PO.OpenQty') : NaN;
+    const k = pr + '\x00' + doc + '\x00' + item;
+    let g = poGroups.get(k);
+    if (!g) {
+      g = { pr, doc, item, qtyOrd: 0, lineTot: 0, currencies: [], openSum: 0, hasOpen: false, prices: new Set(), firstPrice: null };
+      poGroups.set(k, g);
+    }
+    g.qtyOrd += Number.isNaN(qtyOrd) ? 0 : qtyOrd;
+    g.lineTot += Number.isNaN(lineTot) ? 0 : lineTot;
+    g.currencies.push(r['Currency']);
+    if (!Number.isNaN(openQ)) { g.openSum += openQ; g.hasOpen = true; }
+    if (!Number.isNaN(price)) {
+      if (g.firstPrice === null) g.firstPrice = price;
+      g.prices.add(price);
+    }
+  }
+
+  const poByPrItem = new Map();
+  for (const g of poGroups.values()) {
+    const poRec = {
+      'PO #': g.doc,
+      'Qty Ordered': g.qtyOrd,
+      'Line Total': g.lineTot,
+      'Currency': distinctText(g.currencies),
+      'Open Qty (SAP)': g.hasOpen ? g.openSum : null,
+      'Price': g.prices.size === 0 ? null : g.prices.size > 1 ? 'Multiple prices' : g.firstPrice
+    };
+    const pk = g.pr + '\x00' + g.item;
+    if (!poByPrItem.has(pk)) poByPrItem.set(pk, []);
+    poByPrItem.get(pk).push(poRec);
+  }
+
+  const grpoKeyCol = grClean.columns.includes('GRPO DocEntry') ? 'GRPO DocEntry' : (grClean.columns.includes('GRPO#') ? 'GRPO#' : null);
+  let grRows = grClean.rows.filter(r => clean(r['Purchase Request #']) !== '');
+  if (grpoKeyCol) {
+    const sub = new Map();
+    for (const r of grRows) {
+      const gk = clean(r[grpoKeyCol]);
+      if (!gk) throw Error('GRPO document identifiers cannot be blank.');
+      const pr = clean(r['Purchase Request #']), po = clean(r['PO Number']), item = clean(r['Item Code']);
+      const rec = (toNum(r['GRPO Qty'], 'GRPO.GRPO Qty') || 0) - (toNum(r['GRQty'], 'GRPO.GRQty') || 0);
+      const k = `${pr}\x00${po}\x00${gk}\x00${item}`;
+      let g = sub.get(k);
+      if (!g) { g = { pr, po, item, rec: 0, vendors: [] }; sub.set(k, g); }
+      g.rec += rec;
+      g.vendors.push(r['Vendor Name']);
+    }
+    grRows = Array.from(sub.values());
+  } else {
+    grRows = grRows.map(r => ({
+      pr: clean(r['Purchase Request #']),
+      po: clean(r['PO Number']),
+      item: clean(r['Item Code']),
+      rec: (toNum(r['GRPO Qty'], 'GRPO.GRPO Qty') || 0) - (toNum(r['GRQty'], 'GRPO.GRQty') || 0),
+      vendors: [r['Vendor Name']]
+    }));
+  }
+
+  const grMap = new Map();
+  for (const r of grRows) {
+    const k = `${r.pr}\x00${r.po}\x00${r.item}`;
+    let g = grMap.get(k);
+    if (!g) { g = { rec: 0, vendors: [] }; grMap.set(k, g); }
+    g.rec += r.rec;
+    for (const v of r.vendors) g.vendors.push(v);
+  }
+
+  const records = [];
+  for (const pr of prMap.values()) {
+    const pos = poByPrItem.get(pr.doc + '\x00' + pr.item) || [null];
+    for (const po of pos) {
+      const poNum = po ? po['PO #'] : null;
+      const gr = poNum !== null ? grMap.get(`${pr.doc}\x00${poNum}\x00${pr.item}`) : null;
+      const qtyOrd = po ? po['Qty Ordered'] : null;
+      const recQty = gr ? gr.rec : null;
+      const openSap = po ? po['Open Qty (SAP)'] : null;
+      const diff = (qtyOrd ?? 0) - (recQty ?? 0);
+      const excess = diff < 0 ? Math.abs(diff) : 0;
+      const pending = openSap !== null ? openSap : Math.max(0, diff);
+
+      let status;
+      if (poNum === null || poNum === '') status = 'PR Raised-PO Pending';
+      else if (recQty === null || recQty === 0) status = 'PO Placed-Awaiting Delivery';
+      else if (recQty < 0) status = 'GRN Review-Negative Receipt';
+      else if (recQty > qtyOrd && Math.abs(recQty - qtyOrd) > 1e-8) status = 'GRN Review-Received Exceeds PO';
+      else if (Math.abs(recQty - qtyOrd) <= 1e-8) status = 'Fully Recieved';
+      else status = 'Partially Recieved';
+
+      const curr = po ? po['Currency'] : null;
+      records.push({
+        'PR #': pr.doc,
+        'PO #': (poNum === null || poNum === '') ? 'Not PO Yet' : poNum,
+        'Item Code': pr.item,
+        'Item Description': distinctText(pr.descs),
+        'Qty Requested (PR)': pr.qty,
+        'Qty Ordered(PO)': qtyOrd,
+        'UOM': pr.uom,
+        'Price': po ? po['Price'] : null,
+        'Currency': curr,
+        'Line Total': po ? po['Line Total'] : null,
+        'Recieved Qty(GRN)': recQty,
+        'Pending Qty': pending,
+        'Vendor Name': gr ? distinctText(gr.vendors) : null,
+        'Source Type': (clean(curr) && curr !== 'PKR') ? 'Import' : null,
+        'Status': status,
+        'Open Qty (SAP)': openSap,
+        'Receipt Qty Difference': diff,
+        'Excess Received Qty': excess
+      });
+    }
+  }
+
+  records.sort((a, b) => toNum(b['PR #'], 'PR #') - toNum(a['PR #'], 'PR #'));
+  const seenKeys = new Set();
+  for (const r of records) {
+    const k = rowKey(r, IDENTITY);
+    if (seenKeys.has(k)) throw Error('Query produced duplicate business identities. SAP line identifiers are needed; refresh stopped to protect notes.');
+    seenKeys.add(k);
+    r['Unique Key'] = k;
+  }
+  return records;
+}
+
+function restoreTrackerNotes(records, oldSheet, archiveSheet) {
+  const fields = ['PR #','Item Code','Item Description','PO #','Currency','Price'];
+  const base = ['PR #','Item Code','Item Description'];
+  const pool = new Map();
+
+  for (const src of [archiveSheet, oldSheet]) {
+    if (!src || !src.rows.length) continue;
+    const cols = new Set(src.columns);
+    const hasRemarks = cols.has('Remarks');
+    const legacyOverwriteComments = hasRemarks && !cols.has('PR comments') && !cols.has('Review Reason');
+    for (const req of IDENTITY) {
+      if (!cols.has(req)) throw Error('Previous Tracker must contain the tracker identity columns and manual note columns.');
+    }
+    const seen = new Set();
+    for (const raw of src.rows) {
+      const r = { ...raw };
+      if (!hasRemarks) r['Remarks'] = null;
+      else if (legacyOverwriteComments) r['Comments'] = null;
+      if (!cols.has('Comments')) r['Comments'] = null;
+      const k = rowKey(r, IDENTITY);
+      if (seen.has(k)) throw Error('Duplicate identities in previous notes: cannot safely choose a row.');
+      seen.add(k);
+      pool.set(k, r);
+    }
+  }
+
+  const byFields = new Map(), pending = new Map();
+  for (const [pk, p] of pool) {
+    const fk = rowKey(p, fields);
+    if (!byFields.has(fk)) byFields.set(fk, []);
+    byFields.get(fk).push([pk, p]);
+    if (pendingPo(p['PO #'])) {
+      const bk = rowKey(p, base);
+      if (!pending.has(bk)) pending.set(bk, []);
+      pending.get(bk).push([pk, p]);
+    }
+  }
+
+  const fieldCounts = new Map(), baseCounts = new Map();
+  for (const r of records) {
+    const fk = rowKey(r, fields), bk = rowKey(r, base);
+    fieldCounts.set(fk, (fieldCounts.get(fk) || 0) + 1);
+    baseCounts.set(bk, (baseCounts.get(bk) || 0) + 1);
+  }
+
+  const used = new Set();
+  for (const r of records) {
+    for (const c of NOTES) r[c] = null;
+    let k = r['Unique Key'];
+    let match = pool.get(k);
+    if (!match && pool.size) {
+      const fk = rowKey(r, fields);
+      const cands = byFields.get(fk) || [];
+      if (cands.length === 1 && fieldCounts.get(fk) === 1) [k, match] = cands[0];
+    }
+    if (!match && pool.size && !pendingPo(r['PO #'])) {
+      const bk = rowKey(r, base);
+      const cands = pending.get(bk) || [];
+      if (cands.length === 1 && baseCounts.get(bk) === 1) [k, match] = cands[0];
+    }
+    if (match) {
+      used.add(k);
+      for (const c of NOTES) r[c] = match[c] ?? null;
+    }
+  }
+
+  const archiveCols = [...COLUMNS, 'Unique Key', ...NOTES, 'Review Reason'];
+  const archiveRows = [];
+  for (const [k, r] of pool) {
+    if (!used.has(k) && NOTES.some(c => clean(r[c]) !== '')) {
+      const out = {};
+      for (const c of archiveCols) out[c] = r[c] ?? null;
+      out['Review Reason'] = 'No unique safe match. Row removed or identity changed; notes retained for review.';
+      archiveRows.push(out);
+    }
+  }
+  return { records, archiveCols, archiveRows };
+}
+
+function bisectLeft(arr, x) {
+  let lo = 0, hi = arr.length;
+  while (lo < hi) { const mid = (lo + hi) >>> 1; if (arr[mid] < x) lo = mid + 1; else hi = mid; }
+  return lo;
+}
+
+function buildMerge1(prRows, prCols, poSheet, stocks, date1904, today) {
+  const sourceCols = [...MERGE_COLUMNS.slice(0, 11), 'PO Number', 'PO Type', 'Vendor Code', 'CardName', 'PO Date', 'UserSign', 'Processed By'];
+  requireCols(prCols, sourceCols, 'Purchase Request (raw SAP export)');
+  requireCols(poSheet.columns, ['PR #','DocNum','ItemCode','DocDate','Currency','Price','CardName'], 'Purchase Order');
+
+  const histRaw = [];
+  for (const r of poSheet.rows) {
+    const docNum = toNum(r['DocNum'], 'PO.DocNum');
+    const pr = clean(r['PR #']);
+    if (Number.isNaN(docNum) || !pr) continue;
+    histRaw.push({
+      pr,
+      docNum,
+      item: clean(r['ItemCode']),
+      docDate: toSerialDate(r['DocDate'], date1904),
+      price: toNum(r['Price'], 'PO.Price'),
+      currency: r['Currency'],
+      cardName: r['CardName']
+    });
+  }
+  histRaw.sort((a, b) => a.docNum - b.docNum);
+  const seenH = new Set(), indexes = new Map();
+  for (const h of histRaw) {
+    const k = `${h.item}\x00${h.docNum}\x00${h.pr}`;
+    if (seenH.has(k)) continue;
+    seenH.add(k);
+    let idx = indexes.get(h.item);
+    if (!idx) { idx = { nums: [], recs: [] }; indexes.set(h.item, idx); }
+    idx.nums.push(h.docNum);
+    idx.recs.push(h);
+  }
+
+  const cache = new Map();
+  const out = [];
+  for (const r of prRows) {
+    const postingDate = toSerialDate(r['Posting Date'], date1904);
+    const poDate = toSerialDate(r['PO Date'], date1904);
+    const qty = toNum(r['Quantity'], 'PR.Quantity');
+    const docNum = toNum(r['Document Number'], 'PR.Document Number');
+    const poNum = toNum(r['PO Number'], 'PR.PO Number');
+    const userSign = toNum(r['UserSign'], 'PR.UserSign');
+    const item = clean(r['Item No.']);
+
+    let poDays = null;
+    if (postingDate !== null) {
+      poDays = poDate === null ? `PO Pending since ${today - postingDate} days` : `PO Created in ${poDate - postingDate} days`;
+    }
+    const pParts = postingDate !== null ? serialToParts(postingDate) : null;
+    const idKey = `${item}\x00${clean(docNum)}\x00${clean(poNum)}`;
+    let match = cache.get(idKey);
+    if (match === undefined) {
+      const idx = indexes.get(item);
+      match = null;
+      if (idx) {
+        let pos = Number.isNaN(poNum) ? idx.nums.length : bisectLeft(idx.nums, poNum);
+        const prStr = clean(docNum);
+        while (pos > 0) {
+          const num = idx.nums[pos - 1];
+          const first = bisectLeft(idx.nums, num);
+          for (let j = first; j < pos; j++) {
+            if (idx.recs[j].pr !== prStr) { match = idx.recs[j]; break; }
+          }
+          if (match) break;
+          pos = first;
+        }
+      }
+      cache.set(idKey, match);
+    }
+
+    const lastCurr = match ? match.currency : null;
+    const lastPrice = match && !Number.isNaN(match.price) ? match.price : null;
+    const lastPurType = lastCurr == null ? null : lastCurr === '' ? '' : lastCurr === 'PKR' ? 'Local' : 'Import';
+    out.push({
+      'User Requesting Goods': r['User Requesting Goods'],
+      'User Name': r['User Name'],
+      'Document Number': Number.isNaN(docNum) ? null : docNum,
+      'Posting Date': postingDate,
+      'Row Status': r['Row Status'],
+      'ItmsGrpNam': r['ItmsGrpNam'],
+      'Item No.': item,
+      'Item/Service Description': r['Item/Service Description'],
+      'Quantity': Number.isNaN(qty) ? null : qty,
+      'unitMsr': r['unitMsr'],
+      'Comments': r['Comments'],
+      'Stock': stocks.has(item) ? stocks.get(item) : null,
+      'PO Number': Number.isNaN(poNum) ? null : poNum,
+      'PO Type': r['PO Type'],
+      'Vendor Code': r['Vendor Code'],
+      'CardName': r['CardName'],
+      'PO Date': poDate,
+      'UserSign': Number.isNaN(userSign) ? null : userSign,
+      'Processed By': r['Processed By'],
+      'PO Created in How Many Days': poDays,
+      'MMM-YYYY': pParts ? `${MONTHS_SHORT[pParts.m]} ${pParts.y}` : null,
+      'Issuance Year': pParts ? pParts.y : null,
+      'Last PO Vendor Name': match ? match.cardName : null,
+      'Last PO Price': lastPrice,
+      'Last PO Date': match ? match.docDate : null,
+      'Last PO #': match ? match.docNum : null,
+      'Value as per Last PO': (Number.isNaN(qty) ? 0 : qty) * (lastPrice ?? 0),
+      'Last Po Currency': lastCurr,
+      'Last Pur Type': lastPurType
+    });
+  }
+  return out;
+}
+
+function enrichTracker(tracker, prSheet, poSheet, grSheet, stocks, date1904, today) {
+  requireCols(prSheet.columns, ['Row Status'], 'Purchase Request');
+  const prRowStatus = new Map(), prComments = new Map(), prFirst = new Map();
+  for (const r of prSheet.rows) {
+    const k = clean(r['Document Number']) + '\x00' + clean(r['Item No.']);
+    if (!prRowStatus.has(k)) { prRowStatus.set(k, []); prComments.set(k, []); prFirst.set(k, r); }
+    prRowStatus.get(k).push(r['Row Status']);
+    prComments.get(k).push(r['Comments']);
+  }
+
+  const contextRows = tracker.map(t => {
+    const k = clean(t['PR #']) + '\x00' + clean(t['Item Code']);
+    const base = { ...(prFirst.get(k) || {}) };
+    base['Quantity'] = t['Qty Requested (PR)'];
+    base['PO Number'] = pendingPo(t['PO #']) ? null : toNum(t['PO #'], 'Tracker.PO #');
+    return base;
+  });
+  const history = buildMerge1(contextRows, prSheet.columns, poSheet, stocks, date1904, today);
+
+  const grClean = validateGrpoGrain(grSheet);
+  requireCols(grClean.columns, ['Purchase Request #','PO Number','Item Code','IGP NO','IGP DATE','GRPO#','Posting Date'], 'GRPO');
+  const grInfo = new Map();
+  for (const r of grClean.rows) {
+    const k = `${clean(r['Purchase Request #'])}\x00${clean(r['PO Number'])}\x00${clean(r['Item Code'])}`;
+    let g = grInfo.get(k);
+    if (!g) { g = { igpNo: [], igpDate: [], grpoNo: [], dates: new Set() }; grInfo.set(k, g); }
+    g.igpNo.push(r['IGP NO']);
+    g.igpDate.push(r['IGP DATE']);
+    g.grpoNo.push(r['GRPO#']);
+    const dt = toSerialDate(r['Posting Date'], date1904);
+    if (dt !== null) g.dates.add(dt);
+  }
+
+  const extras = ['Stock','IGP NO','IGP DATE','GRPO Number','GRPO Date', ...MERGE_COLUMNS.slice(22)];
+  const visible = COLUMNS.slice(4).filter(c => c !== 'Receipt Qty Difference' && c !== 'Excess Received Qty');
+  const finalCols = [...COLUMNS.slice(0, 4), 'Row Status', 'PR comments', ...visible, ...extras, 'Unique Key', ...NOTES];
+
+  const finalRows = tracker.map((t, i) => {
+    const k = clean(t['PR #']) + '\x00' + clean(t['Item Code']);
+    const h = history[i];
+    const gk = `${clean(t['PR #'])}\x00${clean(t['PO #'])}\x00${clean(t['Item Code'])}`;
+    const gi = grInfo.get(gk);
+    let grpoDate = null;
+    if (gi && gi.dates.size === 1) grpoDate = [...gi.dates][0];
+    else if (gi && gi.dates.size > 1) grpoDate = [...gi.dates].map(serialToISO).join(' / ');
+
+    const row = { ...t };
+    row['Row Status'] = prRowStatus.has(k) ? distinctText(prRowStatus.get(k)) : null;
+    row['PR comments'] = prComments.has(k) ? distinctText(prComments.get(k)) : null;
+    row['Stock'] = stocks.has(clean(t['Item Code'])) ? stocks.get(clean(t['Item Code'])) : null;
+    row['IGP NO'] = gi ? distinctText(gi.igpNo) : null;
+    row['IGP DATE'] = gi ? distinctText(gi.igpDate) : null;
+    row['GRPO Number'] = gi ? distinctText(gi.grpoNo) : null;
+    row['GRPO Date'] = grpoDate;
+    for (const c of MERGE_COLUMNS.slice(22)) row[c] = h[c];
+    if (pendingPo(row['PO #'])) row['PO #'] = h['PO Created in How Many Days'] || 'PO Pending since unknown date';
+    if (row['Expected Delivery Date'] instanceof Date) row['Expected Delivery Date'] = toSerialDate(row['Expected Delivery Date'], false);
+    return row;
+  });
+
+  return { columns: finalCols, rows: finalRows };
+}
+
+function restoreMerge1Notes(merged, oldMerge, mergeArchive) {
+  const result = merged.map(r => {
+    const copy = { ...r, 'PR comments': r['Comments'] };
+    delete copy['Comments'];
+    return copy;
+  });
+  const identities = [];
+  const counts = new Map();
+  for (const r of result) {
+    const id = rowKey(r, MERGE_IDENTITY);
+    identities.push(id);
+    counts.set(id, (counts.get(id) || 0) + 1);
+  }
+  const cum = new Map();
+  for (let i = 0; i < result.length; i++) {
+    const id = identities[i];
+    const c = cum.get(id) || 0;
+    cum.set(id, c + 1);
+    result[i]['Unique Key'] = `${id}:${counts.get(id)}:${c}`;
+  }
+
+  const pool = new Map();
+  for (const prev of [mergeArchive, oldMerge]) {
+    if (!prev || !prev.columns.includes('Unique Key')) continue;
+    requireCols(prev.columns, [...MERGE_IDENTITY, ...NOTES], 'Previous Merge1 notes');
+    const seen = new Set();
+    for (const r of prev.rows) {
+      const k = clean(r['Unique Key']);
+      if (!k || seen.has(k)) throw Error('Previous Merge1 notes have missing or duplicate keys.');
+      seen.add(k);
+      pool.set(k, r);
+    }
+  }
+
+  const used = new Set();
+  for (const r of result) if (pool.has(r['Unique Key'])) used.add(r['Unique Key']);
+
+  const baseFields = MERGE_IDENTITY.slice(0, -1);
+  const prevBases = new Map(), pending = new Map();
+  for (const [k, r] of pool) {
+    const bk = rowKey(r, baseFields);
+    prevBases.set(bk, (prevBases.get(bk) || 0) + 1);
+    if (!clean(r['PO Number'])) pending.set(bk, [k, r]);
+  }
+  const currBases = [], currCounts = new Map();
+  for (const r of result) {
+    const bk = rowKey(r, baseFields);
+    currBases.push(bk);
+    currCounts.set(bk, (currCounts.get(bk) || 0) + 1);
+  }
+
+  for (let i = 0; i < result.length; i++) {
+    const r = result[i], bk = currBases[i];
+    let match = pool.get(r['Unique Key']);
+    if (!match && clean(r['PO Number']) && pending.has(bk) && prevBases.get(bk) === 1 && currCounts.get(bk) === 1) {
+      const [pk, cand] = pending.get(bk);
+      if (!used.has(pk)) { used.add(pk); match = cand; }
+    }
+    for (const c of NOTES) {
+      let val = match ? (match[c] ?? null) : null;
+      if (c === 'Expected Delivery Date' && val instanceof Date) val = toSerialDate(val, false);
+      r[c] = val;
+    }
+  }
+
+  const cols = MERGE_COLUMNS.map(c => c === 'Comments' ? 'PR comments' : c).concat(['Unique Key', ...NOTES]);
+  const archiveCols = [...MERGE_IDENTITY, 'Unique Key', ...NOTES, 'Review Reason'];
+  const archiveRows = [];
+  for (const [k, r] of pool) {
+    if (!used.has(k) && NOTES.some(c => clean(r[c]) !== '')) {
+      const out = {};
+      for (const c of archiveCols) out[c] = r[c] ?? null;
+      out['Review Reason'] = 'No unique safe match in the refreshed Merge1.';
+      archiveRows.push(out);
+    }
+  }
+  return { columns: cols, rows: result, archiveCols, archiveRows };
+}
+
+// --- Surgical XLSX Patching (Preserves Power Query & All Other Sheets) ---
+function patchStylesXml(stylesXml) {
+  const mPrefix = stylesXml.match(/<((?:[\w]+:)?)styleSheet\b/);
+  const p = mPrefix ? mPrefix[1] : '';
+
+  function appendToTag(xml, tagName, itemsXml, countAdded) {
+    const re = new RegExp(`<${p}${tagName}\\b[^>]*(?:\\/>|>[\\s\\S]*?<\\/${p}${tagName}>)`);
+    const m = xml.match(re);
+    if (!m) return { xml, startIdx: 0, missing: true };
+    const block = m[0];
+    const openEnd = block.indexOf('>') + 1;
+    let openTag = block.slice(0, openEnd);
+    const selfClosing = openTag.endsWith('/>');
+    const body = selfClosing ? '' : block.slice(openEnd, block.lastIndexOf('</'));
+    const childTag = tagName === 'fonts' ? 'font' : tagName === 'fills' ? 'fill' : tagName === 'cellXfs' ? 'xf' : 'dxf';
+    const existingCount = (body.match(new RegExp(`<${p}${childTag}\\b`, 'g')) || []).length;
+    openTag = openTag.replace(/\s+count="[^"]*"/, '').replace(/\/?>$/, ` count="${existingCount + countAdded}">`);
+    const newBlock = openTag + body + itemsXml + `</${p}${tagName}>`;
+    return { xml: xml.slice(0, m.index) + newBlock + xml.slice(m.index + block.length), startIdx: existingCount, missing: false };
+  }
+
+  let xml = stylesXml;
+  const fontsAdded = `<${p}font><${p}b/><${p}sz val="11"/><${p}color rgb="FFFFFFFF"/><${p}name val="Calibri"/></${p}font>` +
+                     `<${p}font><${p}sz val="11"/><${p}color rgb="FF101827"/><${p}name val="Calibri"/></${p}font>`;
+  const fRes = appendToTag(xml, 'fonts', fontsAdded, 2);
+  xml = fRes.xml;
+  const fontHead = fRes.startIdx, fontBody = fRes.startIdx + 1;
+
+  const fillsAdded =
+    `<${p}fill><${p}patternFill patternType="solid"><${p}fgColor rgb="FF17365D"/><${p}bgColor indexed="64"/></${p}patternFill></${p}fill>` +
+    `<${p}fill><${p}patternFill patternType="solid"><${p}fgColor rgb="FF4472C4"/><${p}bgColor indexed="64"/></${p}patternFill></${p}fill>` +
+    `<${p}fill><${p}patternFill patternType="solid"><${p}fgColor rgb="FFFFF2CC"/><${p}bgColor indexed="64"/></${p}patternFill></${p}fill>`;
+  const flRes = appendToTag(xml, 'fills', fillsAdded, 3);
+  xml = flRes.xml;
+  const fillNavy = flRes.startIdx, fillBlue = flRes.startIdx + 1, fillYellow = flRes.startIdx + 2;
+
+  const xfsAdded =
+    `<${p}xf numFmtId="0" fontId="${fontHead}" fillId="${fillNavy}" borderId="0" xfId="0" applyFont="1" applyFill="1"/>` +
+    `<${p}xf numFmtId="0" fontId="${fontHead}" fillId="${fillBlue}" borderId="0" xfId="0" applyFont="1" applyFill="1"/>` +
+    `<${p}xf numFmtId="49" fontId="${fontBody}" fillId="0" borderId="0" xfId="0" applyFont="1" applyNumberFormat="1"/>` +
+    `<${p}xf numFmtId="0" fontId="${fontBody}" fillId="0" borderId="0" xfId="0" applyFont="1"/>` +
+    `<${p}xf numFmtId="14" fontId="${fontBody}" fillId="0" borderId="0" xfId="0" applyFont="1" applyNumberFormat="1"/>` +
+    `<${p}xf numFmtId="49" fontId="${fontBody}" fillId="${fillYellow}" borderId="0" xfId="0" applyFont="1" applyFill="1" applyNumberFormat="1"/>` +
+    `<${p}xf numFmtId="14" fontId="${fontBody}" fillId="${fillYellow}" borderId="0" xfId="0" applyFont="1" applyFill="1" applyNumberFormat="1"/>`;
+  const xfRes = appendToTag(xml, 'cellXfs', xfsAdded, 7);
+  xml = xfRes.xml;
+  const s = {
+    headNavy: xfRes.startIdx,
+    headBlue: xfRes.startIdx + 1,
+    text: xfRes.startIdx + 2,
+    num: xfRes.startIdx + 3,
+    date: xfRes.startIdx + 4,
+    noteText: xfRes.startIdx + 5,
+    noteDate: xfRes.startIdx + 6
+  };
+
+  const dxfsAdded = TRACKER_STATUS_COLORS.map(([, rgb]) =>
+    `<${p}dxf><${p}font><${p}color rgb="FF000000"/></${p}font><${p}fill><${p}patternFill patternType="solid"><${p}fgColor rgb="${rgb}"/><${p}bgColor rgb="${rgb}"/></${p}patternFill></${p}fill></${p}dxf>`
+  ).join('');
+  const dRes = appendToTag(xml, 'dxfs', dxfsAdded, TRACKER_STATUS_COLORS.length);
+  let dxfStart = dRes.startIdx;
+  if (dRes.missing) {
+    const block = `<${p}dxfs count="${TRACKER_STATUS_COLORS.length}">${dxfsAdded}</${p}dxfs>`;
+    const later = xml.search(new RegExp(`<${p}(?:tableStyles|colors|extLst)\\b`));
+    const pos = later >= 0 ? later : xml.indexOf(`</${p}styleSheet>`);
+    xml = xml.slice(0, pos) + block + xml.slice(pos);
+    dxfStart = 0;
+  } else {
+    xml = dRes.xml;
+  }
+  return { xml, styles: s, dxfStart };
+}
+
+function buildWorksheetXml(name, columns, rows, styles, dxfStart, date1904) {
+  const headerRow = (name === 'Tracker' || name === 'Merge1') ? 4 : 1;
+  const firstDataRow = headerRow + 1;
+  const lastRow = headerRow + rows.length;
+  const lastCol = idxToCol(columns.length - 1);
+  const headStyle = name === 'Merge1' ? styles.headBlue : styles.headNavy;
+
+  const wideCols = new Set(['Item Description','Comments','PR comments','Remarks','Review Reason','Item/Service Description']);
+  const colDefs = columns.map((c, i) => {
+    const hidden = (name === 'Tracker' || name === 'Merge1') && c === 'Unique Key' ? ' hidden="1"' : '';
+    const w = wideCols.has(c) ? 48 : 20;
+    return `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"${hidden}/>`;
+  }).join('');
+
+  const xmlParts = [
+    '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',
+    '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">',
+    `<dimension ref="A${headerRow}:${lastCol}${Math.max(headerRow, lastRow)}"/>`,
+    '<sheetViews><sheetView workbookViewId="0"/></sheetViews>',
+    '<sheetFormatPr defaultRowHeight="15"/>',
+    `<cols>${colDefs}</cols>`,
+    '<sheetData>'
+  ];
+
+  xmlParts.push(`<row r="${headerRow}">`);
+  for (let c = 0; c < columns.length; c++) {
+    xmlParts.push(`<c r="${idxToCol(c)}${headerRow}" s="${headStyle}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(columns[c])}</t></is></c>`);
+  }
+  xmlParts.push('</row>');
+
+  const noteSet = new Set(NOTES);
+  for (let r = 0; r < rows.length; r++) {
+    const rowNum = firstDataRow + r;
+    const obj = rows[r];
+    xmlParts.push(`<row r="${rowNum}">`);
+    for (let c = 0; c < columns.length; c++) {
+      const col = columns[c];
+      let val = obj[col];
+      const isNote = name === 'Tracker' && noteSet.has(col);
+      const isDate = DATE_COLS.has(col);
+      const isText = TEXT_COLS.has(col);
+      const ref = idxToCol(c) + rowNum;
+
+      if (val === null || val === undefined || (typeof val === 'number' && Number.isNaN(val))) {
+        if (isNote) xmlParts.push(`<c r="${ref}" s="${isDate ? styles.noteDate : styles.noteText}"/>`);
+        continue;
+      }
+      if (isDate && typeof val === 'number') {
+        const outSerial = date1904 ? val - 1462 : val;
+        xmlParts.push(`<c r="${ref}" s="${isNote ? styles.noteDate : styles.date}"><v>${outSerial}</v></c>`);
+      } else if (typeof val === 'number' && !isText) {
+        xmlParts.push(`<c r="${ref}" s="${isNote ? styles.noteText : styles.num}"><v>${val}</v></c>`);
+      } else {
+        const sVal = String(val).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+        xmlParts.push(`<c r="${ref}" s="${isNote ? styles.noteText : styles.text}" t="inlineStr"><is><t xml:space="preserve">${xmlEsc(sVal)}</t></is></c>`);
+      }
+    }
+    xmlParts.push('</row>');
+  }
+
+  xmlParts.push('</sheetData>');
+  xmlParts.push(`<autoFilter ref="A${headerRow}:${lastCol}${Math.max(headerRow, lastRow)}"/>`);
+
+  if (name === 'Tracker' && rows.length > 0) {
+    const statusCol = idxToCol(columns.indexOf('Status'));
+    const area = `A${firstDataRow}:${lastCol}${lastRow}`;
+    const rules = TRACKER_STATUS_COLORS.map(([st], idx) =>
+      `<cfRule type="expression" dxfId="${dxfStart + idx}" priority="${idx + 1}" stopIfTrue="1"><formula>${xmlEsc(`$${statusCol}${firstDataRow}="${st}"`)}</formula></cfRule>`
+    ).join('');
+    xmlParts.push(`<conditionalFormatting sqref="${area}">${rules}</conditionalFormatting>`);
+  }
+
+  xmlParts.push('</worksheet>');
+  return xmlParts.join('');
+}
+
+async function patchWorkbook(wb, reports) {
+  const replacements = new Map();
+  const deletions = new Set();
+
+  if (wb.zip.entries.has('xl/calcChain.xml')) deletions.add('xl/calcChain.xml');
+
+  const { xml: newStylesXml, styles, dxfStart } = patchStylesXml(wb.stylesXml);
+  replacements.set(wb.stylesPath, newStylesXml);
+
+  let wbXml = wb.wbXml;
+  let relsXml = wb.relsXml;
+  let contentTypesXml = await wb.zip.getText('[Content_Types].xml');
+  if (contentTypesXml) {
+    contentTypesXml = contentTypesXml.replace(/<Override\b[^>]*PartName="\/xl\/calcChain\.xml"[^>]*\/>/g, '');
+  }
+
+  let maxSheetId = 0, maxRId = 0, maxSheetFile = 0;
+  for (const m of wbXml.matchAll(/\bsheetId="(\d+)"/g)) maxSheetId = Math.max(maxSheetId, Number(m[1]));
+  for (const m of relsXml.matchAll(/\bId="rId(\d+)"/g)) maxRId = Math.max(maxRId, Number(m[1]));
+  for (const name of wb.zip.entries.keys()) {
+    const m = name.match(/^xl\/worksheets\/sheet(\d+)\.xml$/);
+    if (m) maxSheetFile = Math.max(maxSheetFile, Number(m[1]));
+  }
+
+  const sheetTags = new Map();
+  for (const m of wbXml.matchAll(/<sheet\b[^>]*\/>/g)) {
+    const nm = m[0].match(/\bname="([^"]+)"/)?.[1];
+    if (nm) sheetTags.set(decodeXmlText(nm), m[0]);
+  }
+
+  for (const [name, rep] of reports) {
+    let targetPath;
+    if (wb.sheets.has(name)) {
+      const info = wb.sheets.get(name);
+      targetPath = info.path;
+      const relPath = targetPath.replace(/^xl\/worksheets\//, 'xl/worksheets/_rels/') + '.rels';
+      if (wb.zip.entries.has(relPath)) {
+        const sRelXml = await wb.zip.getText(relPath);
+        if (sRelXml && /queryTable/i.test(sRelXml)) {
+          throw Error(`${name} is still loaded by Power Query. Set the old output query to Connection Only in Excel, save, then retry.`);
+        }
+        deletions.add(relPath);
+      }
+    } else {
+      maxSheetId++; maxRId++; maxSheetFile++;
+      const fileName = `worksheets/sheet${maxSheetFile}.xml`;
+      targetPath = 'xl/' + fileName;
+      const rId = `rId${maxRId}`;
+      const relTag = `<Relationship Id="${rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="${fileName}"/>`;
+      relsXml = relsXml.replace('</Relationships>', relTag + '</Relationships>');
+      const newSheetTag = `<sheet name="${xmlEsc(name)}" sheetId="${maxSheetId}" r:id="${rId}"/>`;
+      sheetTags.set(name, newSheetTag);
+      if (contentTypesXml) {
+        const ov = `<Override PartName="/${targetPath}" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`;
+        contentTypesXml = contentTypesXml.replace('</Types>', ov + '</Types>');
+      }
+    }
+    const sheetXml = buildWorksheetXml(name, rep.columns, rep.rows, styles, dxfStart, wb.date1904);
+    replacements.set(targetPath, sheetXml);
+  }
+
+  const preferred = ['Merge1', 'Tracker', 'Purchase Request', 'Purchase Order', 'GRPO', 'Stock in Hand'];
+  const orderedNames = [];
+  for (const p of preferred) if (sheetTags.has(p)) orderedNames.push(p);
+  for (const [nm] of sheetTags) if (!orderedNames.includes(nm)) orderedNames.push(nm);
+  const newSheetsBlock = '<sheets>' + orderedNames.map(n => sheetTags.get(n)).join('') + '</sheets>';
+  wbXml = wbXml.replace(/<sheets>[\s\S]*?<\/sheets>/, newSheetsBlock);
+
+  replacements.set('xl/workbook.xml', wbXml);
+  replacements.set('xl/_rels/workbook.xml.rels', relsXml);
+  if (contentTypesXml) replacements.set('[Content_Types].xml', contentTypesXml);
+
+  return writeZip(wb.zip.entries, replacements, deletions);
+}
+
+// --- UI & Preview Controller ---
+let lastOutput = null, lastFileName = 'SAP_Tracker_Report.xlsx', reportData = {}, activeTab = 'Tracker', page = 0;
+
+function triggerDownload(bytes, filename) {
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+function setStatus(msg, cls = '') {
+  const el = $('status');
+  el.className = cls;
+  el.textContent = msg;
+}
+
+function statusClass(st) {
+  if (st === 'PR Raised-PO Pending') return 'st-pending';
+  if (st === 'Fully Recieved') return 'st-full';
+  if (st === 'PO Placed-Awaiting Delivery') return 'st-await';
+  if (st === 'Partially Recieved') return 'st-part';
+  if (st && st.startsWith('GRN Review')) return 'st-review';
+  return '';
+}
+
+function renderTable() {
+  const rep = reportData[activeTab];
+  if (!rep) return;
+  const cols = rep.columns.filter(c => c !== 'Unique Key');
+  const q = $('searchBox').value.trim().toLowerCase();
+  const sf = $('statusFilter').value;
+  const size = Number($('pageSize').value);
+
+  const filtered = rep.rows.filter(r => {
+    if (activeTab === 'Tracker' && sf && sf !== 'All' && r['Status'] !== sf) return false;
+    if (!q) return true;
+    return cols.some(c => {
+      const v = r[c];
+      if (v == null) return false;
+      const s = DATE_COLS.has(c) && typeof v === 'number' ? serialToISO(v) : String(v);
+      return s.toLowerCase().includes(q);
+    });
+  });
+
+  const pages = Math.max(1, Math.ceil(filtered.length / size));
+  page = Math.min(page, pages - 1);
+  const slice = filtered.slice(page * size, (page + 1) * size);
+
+  $('pageInfo').textContent = filtered.length
+    ? `Rows ${(page * size + 1).toLocaleString()}–${Math.min((page + 1) * size, filtered.length).toLocaleString()} of ${filtered.length.toLocaleString()} (Page ${page + 1}/${pages})`
+    : 'No matching rows';
+  $('prevBtn').disabled = page === 0;
+  $('nextBtn').disabled = page >= pages - 1;
+
+  const head = '<thead><tr>' + cols.map(c => `<th>${esc(c)}</th>`).join('') + '</tr></thead>';
+  const body = '<tbody>' + slice.map(r => {
+    const cls = activeTab === 'Tracker' ? statusClass(r['Status']) : '';
+    return `<tr class="${cls}">` + cols.map(c => {
+      const v = r[c];
+      if (v === null || v === undefined || (typeof v === 'number' && Number.isNaN(v))) return '<td></td>';
+      if (DATE_COLS.has(c) && typeof v === 'number') return `<td>${esc(serialToISO(v))}</td>`;
+      if (typeof v === 'number' && !TEXT_COLS.has(c)) return `<td class="num">${v.toLocaleString('en-US', { maximumFractionDigits: 4 })}</td>`;
+      return `<td>${esc(v)}</td>`;
+    }).join('') + '</tr>';
+  }).join('') + '</tbody>';
+  $('tableWrap').innerHTML = `<table>${head}${body}</table>`;
+}
+
+function showPreview(reports) {
+  reportData = Object.fromEntries(reports);
+  const t = reportData['Tracker'].rows;
+  const m = reportData['Merge1'].rows;
+  const na = reportData['Notes Archive'].rows;
+  const ma = reportData['Merge1 Notes Archive'].rows;
+  $('kpis').innerHTML = [
+    ['Tracker Rows', t.length],
+    ['Merge1 Rows', m.length],
+    ['Tracker Notes Archived', na.length],
+    ['Merge1 Notes Archived', ma.length]
+  ].map(([l, v]) => `<div class="kpi"><small>${l}</small><strong>${v.toLocaleString()}</strong></div>`).join('');
+
+  const statuses = ['All', ...new Set(t.map(r => r['Status']).filter(Boolean))];
+  $('statusFilter').innerHTML = statuses.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+  $('statusFilter').hidden = activeTab !== 'Tracker';
+  $('preview').hidden = false;
+  page = 0;
+  renderTable();
+}
+
+$('tabs').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-tab]');
+  if (!btn) return;
+  activeTab = btn.dataset.tab;
+  for (const b of $('tabs').querySelectorAll('button')) b.classList.toggle('active', b === btn);
+  $('statusFilter').hidden = activeTab !== 'Tracker';
+  page = 0;
+  renderTable();
+});
+$('searchBox').oninput = () => { page = 0; renderTable(); };
+$('statusFilter').onchange = () => { page = 0; renderTable(); };
+$('pageSize').onchange = () => { page = 0; renderTable(); };
+$('prevBtn').onclick = () => { page--; renderTable(); };
+$('nextBtn').onclick = () => { page++; renderTable(); };
+$('reDownloadBtn').onclick = () => { if (lastOutput) triggerDownload(lastOutput, lastFileName); };
+
+$('buildBtn').onclick = async () => {
+  const mainF = $('mainFile').files[0];
+  if (!mainF) { setStatus('Please select your SAP .xlsx workbook first.', 'err'); return; }
+  const notesF = $('notesFile').files[0] || null;
+  $('buildBtn').disabled = true;
+  $('reDownloadBtn').hidden = true;
+  setStatus('Reading SAP sheets, matching previous notes, and building workbook...');
+  await new Promise(r => setTimeout(r, 20));
+
+  try {
+    const t0 = performance.now();
+    const wb = await openXlsx(await mainF.arrayBuffer());
+    const reqSheets = ['Purchase Request', 'Purchase Order', 'GRPO', 'Stock in Hand'];
+    const missing = reqSheets.filter(s => !wb.sheets.has(s));
+    if (missing.length) throw Error('Missing worksheets: ' + missing.join(', '));
+
+    let oldTracker = wb.sheets.has('Tracker') ? await wb.readSheet('Tracker') : null;
+    let oldArchive = wb.sheets.has('Notes Archive') ? await wb.readSheet('Notes Archive') : null;
+    let oldMerge = wb.sheets.has('Merge1') ? await wb.readSheet('Merge1') : null;
+    let oldMergeArchive = wb.sheets.has(MERGE_ARCHIVE) ? await wb.readSheet(MERGE_ARCHIVE) : null;
+
+    if (notesF) {
+      const nwb = await openXlsx(await notesF.arrayBuffer());
+      if (!nwb.sheets.has('Tracker') && !nwb.sheets.has('Merge1')) {
+        throw Error('Recovery workbook has no Tracker or Merge1 sheet.');
+      }
+      if (nwb.sheets.has('Merge1')) {
+        const recMerge = await nwb.readSheet('Merge1');
+        if (recMerge.columns.includes('Unique Key')) {
+          oldMerge = recMerge;
+          oldMergeArchive = nwb.sheets.has(MERGE_ARCHIVE) ? await nwb.readSheet(MERGE_ARCHIVE) : null;
+        }
+      }
+      if (nwb.sheets.has('Tracker')) {
+        oldTracker = await nwb.readSheet('Tracker');
+        oldArchive = nwb.sheets.has('Notes Archive') ? await nwb.readSheet('Notes Archive') : null;
+      }
+    }
+
+    const pr = await wb.readSheet('Purchase Request');
+    const po = await wb.readSheet('Purchase Order');
+    const gr = await wb.readSheet('GRPO');
+    const st = await wb.readSheet('Stock in Hand');
+
+    const today = todaySerial();
+    const stocks = stockLookup(st);
+    const rawTracker = buildTracker(pr, po, gr);
+    const { records: restoredTracker, archiveCols, archiveRows } = restoreTrackerNotes(rawTracker, oldTracker, oldArchive);
+    const trackerFinal = enrichTracker(restoredTracker, pr, po, gr, stocks, wb.date1904, today);
+    const rawMerge = buildMerge1(pr.rows, pr.columns, po, stocks, wb.date1904, today);
+    const mergeFinal = restoreMerge1Notes(rawMerge, oldMerge, oldMergeArchive);
+
+    const reports = [
+      ['Tracker', trackerFinal],
+      ['Notes Archive', { columns: archiveCols, rows: archiveRows }],
+      ['Merge1', { columns: mergeFinal.columns, rows: mergeFinal.rows }],
+      [MERGE_ARCHIVE, { columns: mergeFinal.archiveCols, rows: mergeFinal.archiveRows }]
+    ];
+
+    const outBytes = await patchWorkbook(wb, reports);
+    const stem = mainF.name.replace(/\.xlsx$/i, '');
+    lastFileName = `${stem}_Report.xlsx`;
+    lastOutput = outBytes;
+    triggerDownload(outBytes, lastFileName);
+
+    const sec = ((performance.now() - t0) / 1000).toFixed(2);
+    setStatus(
+      `Done in ${sec}s! Downloaded ${lastFileName}\n` +
+      `• Tracker: ${trackerFinal.rows.length.toLocaleString()} rows (${archiveRows.length.toLocaleString()} notes in Notes Archive)\n` +
+      `• Merge1: ${mergeFinal.rows.length.toLocaleString()} rows (${mergeFinal.archiveRows.length.toLocaleString()} notes in Merge1 Notes Archive)\n` +
+      `• All other worksheets and Power Query connections preserved.`,
+      'ok'
+    );
+    $('reDownloadBtn').hidden = false;
+    showPreview(reports);
+  } catch (err) {
+    console.error(err);
+    setStatus('Unable to update workbook: ' + err.message, 'err');
+  } finally {
+    $('buildBtn').disabled = false;
+  }
+};
+</script>
+</body>
+</html>
